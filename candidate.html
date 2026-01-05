@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HaveJob</title>
+
+<style>
+body{margin:0;font-family:Segoe UI;background:#f4f7fb;text-align:center}
+.navbar{background:#203a43;padding:15px 40px;display:flex;justify-content:space-between}
+.navbar h2,.navbar a{color:white;text-decoration:none;margin-left:15px}
+.box{background:white;width:500px;margin:40px auto;padding:25px;border-radius:10px}
+video{width:100%;background:black;border-radius:8px}
+button{padding:12px 25px;background:#203a43;color:white;border:none;border-radius:6px;margin:5px}
+button:disabled{opacity:0.5}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>HaveJob</h2>
+<div>
+<a href="index.html">Home</a>
+<a href="submit.html">Resume</a>
+<a href="structured.html">Structured</a>
+<a href="#" onclick="logout()">Logout</a>
+</div>
+</div>
+
+<div class="box">
+<label><b>What is your name?</b></label><br><br>
+
+<select id="idx" style="padding:10px;width:100%">
+<option value="">Select your name</option>
+</select>
+
+<br><br>
+
+<video id="video" autoplay muted></video><br><br>
+
+<button id="startBtn" onclick="start()">Start</button>
+<button id="stopBtn" onclick="stop()" disabled>Stop</button>
+</div>
+
+<script>
+const idx = document.getElementById("idx");
+
+fetch("http://127.0.0.1:5000/candidates")
+.then(r=>r.json())
+.then(d=>{
+  idx.innerHTML = `<option value="">Select your name</option>`;
+  d.forEach(c=>{
+    idx.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+  });
+});
+
+let recorder, stream, chunks=[];
+
+async function start(){
+  if(!idx.value){ alert("Select your name"); return; }
+
+  chunks=[];
+  stream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  video.srcObject = stream;
+
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+
+  recorder.onstop = async () => {
+    const blob = new Blob(chunks,{type:"video/webm"});
+    const fd = new FormData();
+    fd.append("id", idx.value);
+    fd.append("video", blob);
+
+    const res = await fetch("http://127.0.0.1:5000/upload-video",{
+      method:"POST",
+      body: fd
+    });
+
+    if(res.ok) alert("✅ Video submitted");
+    else alert("❌ Video failed");
+  };
+
+  recorder.start();
+  startBtn.disabled=true;
+  stopBtn.disabled=false;
+}
+
+function stop(){
+  recorder.stop();
+  stream.getTracks().forEach(t=>t.stop());
+  startBtn.disabled=false;
+  stopBtn.disabled=true;
+}
+</script>
+
+</body>
+</html>

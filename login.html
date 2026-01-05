@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> HaveJob</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  font-family:Segoe UI, Arial, sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.login-box{
+  background:#fff;
+  padding:32px;
+  width:340px;
+  border-radius:10px;
+  text-align:center;
+  box-shadow:0 15px 30px rgba(0,0,0,0.25);
+}
+
+.login-box h2{
+  margin-bottom:20px;
+  color:#203a43;
+}
+
+.login-box select,
+.login-box input{
+  width:100%;
+  padding:12px;
+  margin:12px 0;
+  border-radius:6px;
+  border:1px solid #000;
+  font-size:14px;
+  box-sizing:border-box;
+}
+
+.login-box select{
+  background:white;
+}
+
+.login-box button{
+  width:100%;
+  padding:12px;
+  margin-top:18px;
+  background:#2c5364;
+  color:white;
+  border:none;
+  border-radius:6px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.login-box button:hover{
+  background:#203a43;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <h2>Login</h2>
+
+  <select id="role">
+    <option value="">Select Role</option>
+    <option value="candidate">Candidate</option>
+    <option value="recruiter">Recruiter</option>
+  </select>
+
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+</div>
+
+<script>
+function login(){
+  const role = document.getElementById("role").value;
+  if(!role){
+    alert("Please select your role");
+    return;
+  }
+  localStorage.setItem("role", role);
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

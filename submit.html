@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HaveJob</title>
+
+<style>
+body{margin:0;font-family:Segoe UI;background:#f4f7fb}
+.navbar{background:#203a43;padding:15px 40px;display:flex;justify-content:space-between}
+.navbar h1,.navbar a{color:white;text-decoration:none;margin-left:15px}
+.wrapper{display:flex;gap:30px;padding:40px}
+.card{background:white;padding:25px;border-radius:10px;width:50%}
+.resume-item{background:#f1f4f9;padding:15px;margin-bottom:10px}
+button{padding:12px 25px;background:#203a43;color:white;border:none;cursor:pointer}
+input{width:100%;padding:10px;margin-bottom:10px}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h1>HaveJob</h1>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="submit.html">Resume</a>
+    <a href="candidate.html">Candidate</a>
+    <a href="structured.html">Structured</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <div class="card">
+    <h3>📂 Applied Resumes</h3>
+    <div id="resumeList"></div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Submit Resume</h3>
+    <form id="resumeForm">
+      <input name="name" placeholder="Name" required>
+      <input name="position" placeholder="Position" required>
+      <input type="file" name="resume" required>
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+/* role protection */
+if(localStorage.getItem("role") !== "candidate"){
+  location.href = "login.html";
+}
+
+/* FIX: define elements explicitly */
+const resumeForm = document.getElementById("resumeForm");
+const resumeList = document.getElementById("resumeList");
+
+/* load existing resumes */
+async function load(){
+  const r = await fetch("http://127.0.0.1:5000/candidates");
+  const d = await r.json();
+
+  resumeList.innerHTML = "";
+  d.forEach(c => {
+    resumeList.innerHTML += `
+      <div class="resume-item">
+        <b>${c.name}</b><br>
+        ${c.position}<br>
+        Status: ${c.status}
+      </div>
+    `;
+  });
+}
+
+/* submit resume */
+resumeForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const res = await fetch(
+    "http://127.0.0.1:5000/upload-resume",
+    { method:"POST", body: new FormData(resumeForm) }
+  );
+
+  if(res.ok){
+    alert("✅ Resume Submitted");
+    resumeForm.reset();
+    load();
+  } else {
+    alert("❌ Resume upload failed");
+  }
+});
+
+function logout(){
+  localStorage.clear();
+  location.href = "login.html";
+}
+
+load();
+</script>
+
+</body>
+</html>

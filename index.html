@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HaveJob</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI, Arial, sans-serif;
+  background:#f4f7fb;
+}
+
+.navbar{
+  background:#203a43;
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.navbar h1,.navbar a{
+  color:white;
+  text-decoration:none;
+  margin-left:15px;
+}
+
+.hero{
+  padding:80px 40px;
+  text-align:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+}
+
+.hero h2{
+  font-size:32px;
+  margin-bottom:15px;
+}
+
+.hero p{
+  max-width:700px;
+  margin:0 auto 30px;
+  font-size:16px;
+  line-height:1.6;
+}
+
+.hero button{
+  padding:14px 30px;
+  border:none;
+  border-radius:6px;
+  background:white;
+  color:#203a43;
+  font-size:16px;
+  cursor:pointer;
+}
+
+/* FEATURES */
+.features{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  padding:60px 40px;
+}
+
+.feature-box{
+  background:white;
+  width:280px;
+  padding:25px;
+  border-radius:10px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.feature-box h3{
+  margin-bottom:12px;
+  color:#203a43;
+}
+
+.feature-box p{
+  font-size:14px;
+  margin-bottom:18px;
+}
+
+.feature-box button{
+  padding:10px 22px;
+  background:#2c5364;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h1>HaveJob</h1>
+  <div>
+    <a href="index.html" data-role="candidate">Home</a>
+    <a href="submit.html" data-role="candidate">Resume</a>
+    <a href="candidate.html" data-role="candidate">Candidate</a>
+    <a href="structured.html" data-role="candidate">Structured</a>
+    <a href="recruiter.html" data-role="recruiter">Recruiter</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>Modern Video Interview Platform</h2>
+  <p>
+    Conduct structured, fair, and efficient video interviews.
+    Empower recruiters and candidates with a seamless interview experience.
+    Click to start the process.
+  </p>
+  <button onclick="location.href='submit.html'">Get Started</button>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+
+  <div class="feature-box">
+    <h3>🎥 Video Interviews</h3>
+    <p>
+      Candidates record responses using their webcam with timed questions.
+    </p>
+    <button onclick="location.href='candidate.html'">Candidate</button>
+  </div>
+
+  <div class="feature-box">
+    <h3>⏱ Structured Hiring</h3>
+    <p>
+      Recruiters evaluate candidates consistently using predefined questions.
+    </p>
+    <button onclick="location.href='structured.html'">View Questions</button>
+  </div>
+
+  <div class="feature-box">
+    <h3>📊 Recruiter Dashboard</h3>
+    <p>
+      View and manage the candidate interview responses from one place.
+    </p>
+    <button onclick="location.href='recruiter.html'">Dashboard</button>
+  </div>
+
+</div>
+
+<script>
+const role = localStorage.getItem("role");
+if(!role) location.href="login.html";
+
+document.querySelectorAll("[data-role]").forEach(a=>{
+  if(a.dataset.role !== role) a.style.display="none";
+});
+
+function logout(){
+  localStorage.removeItem("role");
+  location.href="login.html";
+}
+</script>
+
+</body>
+</html>

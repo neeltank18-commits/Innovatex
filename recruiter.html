@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Recruiter Dashboard | HaveJob</title>
+
+<style>
+body{font-family:Segoe UI;background:#f4f7fb;margin:0}
+.navbar{background:#203a43;padding:15px 40px;display:flex;justify-content:space-between}
+.navbar h2,.navbar a{color:white;text-decoration:none;margin-left:15px}
+.card{
+  background:white;
+  margin:30px auto;
+  padding:25px;
+  border-radius:10px;
+  width:80%;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1)
+}
+.resume-link{display:inline-block;margin:8px 0;color:#203a43;font-weight:600}
+video{width:360px;margin-top:10px;border-radius:8px}
+button{padding:10px 18px;background:#203a43;color:white;border:none;border-radius:6px;margin-right:10px}
+.answer{background:#f1f4f9;padding:10px;border-radius:6px;margin-bottom:10px}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>HaveJob</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<div id="cards"></div>
+
+<script>
+if(localStorage.getItem("role") !== "recruiter"){
+  location.href = "login.html";
+}
+
+const cards = document.getElementById("cards");
+
+fetch("http://127.0.0.1:5000/candidates")
+.then(r => r.json())
+.then(d => {
+  cards.innerHTML = "";
+
+  if(d.length === 0){
+    cards.innerHTML = "<p style='text-align:center'>No candidates yet</p>";
+    return;
+  }
+
+  d.forEach(c => {
+    cards.innerHTML += `
+      <div class="card">
+        <h3>${c.name} – ${c.position}</h3>
+
+        <b>Resume:</b><br>
+        ${c.resume
+          ? `<a class="resume-link"
+               href="http://127.0.0.1:5000/resumes/${c.resume}"
+               target="_blank">📄 View Resume</a>`
+          : "❌ Not submitted"
+        }
+
+        <br><br>
+
+        <b>Interview Video:</b><br>
+        ${c.video
+          ? `<video controls src="http://127.0.0.1:5000/videos/${c.video}"></video>`
+          : "❌ Not recorded"
+        }
+
+        <br><br>
+
+        <b>Structured Answers:</b><br>
+        ${c.structured ? `
+          <div class="answer"><b>Q1:</b> ${c.structured.q1}</div>
+          <div class="answer"><b>Q2:</b> ${c.structured.q2}</div>
+          <div class="answer"><b>Q3:</b> ${c.structured.q3}</div>
+        ` : "❌ Not submitted"}
+
+        <br><br>
+
+        <b>Status:</b> ${c.status}<br><br>
+
+        <button onclick="upd(${c.id}, 'ACCEPT')">Accept</button>
+        <button onclick="upd(${c.id}, 'REJECT')">Reject</button>
+      </div>
+    `;
+  });
+});
+
+async function upd(id, status){
+  const res = await fetch("http://127.0.0.1:5000/update-status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, status })
+  });
+
+  if(res.ok){
+    location.reload();
+  } else {
+    alert("Failed to update status");
+  }
+}
+
+function logout(){
+  localStorage.clear();
+  location.href = "login.html";
+}
+</script>
+
+
+</body>
+</html>

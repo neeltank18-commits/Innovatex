@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HaveJob</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f7fb;
+  color: #203a43;
+  text-align: center;
+}
+
+.navbar {
+  background: #203a43;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar h2, .navbar a {
+  color: white;
+  text-decoration: none;
+  margin-left: 15px;
+}
+
+.container { margin-top: 40px; }
+
+video {
+  width: 480px;
+  height: 360px;
+  border-radius: 10px;
+  background: black;
+}
+
+.question-box {
+  background: white;
+  width: 500px;
+  margin: 30px auto;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+button {
+  padding: 12px 25px;
+  border-radius: 6px;
+  background: #2c5364;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+footer {
+  background: #203a43;
+  color: white;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>HaveJob</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="submit.html">Resume</a>
+    <a href="candidate.html">Candidate</a>
+    <a href="structured.html">Structured</a>
+    <a href="recruiter.html">Recruiter</a>
+    <a href="login.html">Login</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="question-box">
+    <h3>Tell me about yourself</h3>
+
+    <input type="email" id="email" placeholder="Enter same email" required><br><br>
+
+    <video id="video" autoplay muted></video><br>
+    <button id="startBtn">Start</button>
+    <button id="stopBtn" disabled>Stop</button>
+  </div>
+</div>
+
+<footer>© 2025 HaveJob</footer>
+
+<script>
+let mediaRecorder;
+let chunks = [];
+const video = document.getElementById("video");
+
+document.getElementById("startBtn").onclick = async () => {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  video.srcObject = stream;
+
+  mediaRecorder = new MediaRecorder(stream);
+  chunks = [];
+
+  mediaRecorder.ondataavailable = e => chunks.push(e.data);
+
+  mediaRecorder.onstop = async () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const formData = new FormData();
+    formData.append("email", document.getElementById("email").value);
+    formData.append("video", blob, "interview.webm");
+
+    await fetch("http://127.0.0.1:5000/upload-video", {
+      method: "POST",
+      body: formData
+    });
+
+    alert("✅ Interview submitted");
+  };
+
+  mediaRecorder.start();
+  startBtn.disabled = true;
+  stopBtn.disabled = false;
+};
+
+stopBtn.onclick = () => {
+  mediaRecorder.stop();
+  video.srcObject.getTracks().forEach(t => t.stop());
+};
+</script>
+
+</body>
+</html>
